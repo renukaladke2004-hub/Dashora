@@ -1,15 +1,28 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle2, LockKeyhole, ShoppingBag } from 'lucide-react';
 import { useCart } from '../context/CartContext.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 import { formatCurrency } from '../utils/cartUtils.js';
 import Logo from '../components/Logo.jsx';
 
 export default function Checkout() {
   const { items, totals, changeQuantity, clearCart } = useCart();
+  const { customer } = useAuth();
   const navigate = useNavigate();
   const [formError, setFormError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [deliveryDetails, setDeliveryDetails] = useState({ name: '', phone: '', address: '' });
+
+  useEffect(() => {
+    if (customer) {
+      setDeliveryDetails({
+        name: customer.name,
+        phone: customer.phone,
+        address: customer.address,
+      });
+    }
+  }, [customer]);
 
   function placeOrder(event) {
     event.preventDefault();
@@ -49,9 +62,9 @@ export default function Checkout() {
         <form className="checkout-layout" onSubmit={placeOrder}>
           <div className="checkout-form-column">
             <section className="checkout-card"><div className="checkout-card-heading"><span>01</span><div><h2>Delivery details</h2><p>Where should we bring the good stuff?</p></div><span className="step-check"><CheckCircle2 size={17} /></span></div>
-              <label className="form-label">Your name<input name="name" type="text" autoComplete="name" placeholder="e.g. Aanya Mehta" required minLength={2} maxLength={70} /></label>
-              <label className="form-label">Mobile number<input name="phone" type="tel" inputMode="numeric" autoComplete="tel" placeholder="10-digit mobile number" pattern="[6-9][0-9]{9}" title="Enter a valid 10-digit Indian mobile number" required /></label>
-              <label className="form-label">Delivery address<textarea name="address" autoComplete="street-address" rows="3" placeholder="Flat / house, street, landmark" required minLength={8} maxLength={250} /></label>
+              <label className="form-label">Your name<input name="name" type="text" autoComplete="name" placeholder="e.g. Aanya Mehta" value={deliveryDetails.name} onChange={(event) => setDeliveryDetails({ ...deliveryDetails, name: event.target.value })} required minLength={2} maxLength={70} /></label>
+              <label className="form-label">Mobile number<input name="phone" type="tel" inputMode="numeric" autoComplete="tel" placeholder="10-digit mobile number" value={deliveryDetails.phone} onChange={(event) => setDeliveryDetails({ ...deliveryDetails, phone: event.target.value })} pattern="[6-9][0-9]{9}" title="Enter a valid 10-digit Indian mobile number" required /></label>
+              <label className="form-label">Delivery address<textarea name="address" autoComplete="street-address" rows="3" placeholder="Flat / house, street, landmark" value={deliveryDetails.address} onChange={(event) => setDeliveryDetails({ ...deliveryDetails, address: event.target.value })} required minLength={8} maxLength={250} /></label>
             </section>
             <div className="checkout-reassurance"><span className="checkout-reassurance-icon"><LockKeyhole size={16} /></span><span><strong>Just a demo, no surprises.</strong><small>This checkout won’t collect payment or create a real delivery.</small></span></div>
           </div>

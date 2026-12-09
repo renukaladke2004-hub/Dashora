@@ -4,6 +4,9 @@ import Footer from './components/Footer.jsx';
 import Home from './pages/Home.jsx';
 import Checkout from './pages/Checkout.jsx';
 import Confirmation from './pages/Confirmation.jsx';
+import Account from './pages/Account.jsx';
+import { Register, SignIn } from './pages/AuthPages.jsx';
+import RequireAuth from './components/RequireAuth.jsx';
 
 export default function App() {
   const location = useLocation();
@@ -22,6 +25,9 @@ export default function App() {
         <Route path="/" element={<Home key={location.search} />} />
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/order-confirmation/:orderId" element={<Confirmation />} />
+        <Route path="/signin" element={<SignIn />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/account" element={<RequireAuth><Account /></RequireAuth>} />
         <Route path="*" element={<Home />} />
       </Routes>
       {location.pathname === '/' && <Footer />}
