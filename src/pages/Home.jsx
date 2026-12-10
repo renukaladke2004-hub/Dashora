@@ -7,12 +7,25 @@ import ProductCard from '../components/ProductCard.jsx';
 import PromoBanner from '../components/PromoBanner.jsx';
 import { categories } from '../data/categories.js';
 import { products } from '../data/products.js';
+import { apiRequest } from '../utils/api.js';
 
 export default function Home() {
   const [searchParams] = useSearchParams();
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [heroImageFailed, setHeroImageFailed] = useState(false);
+  const [catalogue, setCatalogue] = useState(products);
+  const [catalogueError, setCatalogueError] = useState('');
   const query = searchParams.get('q')?.trim().toLowerCase() ?? '';
+
+  useEffect(() => {
+    const controller = new AbortController();
+    apiRequest('/products', { signal: controller.signal })
+      .then(({ products: currentProducts }) => setCatalogue(currentProducts))
+      .catch((error) => {
+        if (error.name !== 'AbortError') setCatalogueError(error.message);
+      });
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     if (query) {
@@ -21,12 +34,12 @@ export default function Home() {
     }
   }, [query]);
 
-  const visibleProducts = useMemo(() => products.filter((product) => {
+  const visibleProducts = useMemo(() => catalogue.filter((product) => {
     const categoryName = categories.find((category) => category.id === product.category)?.name ?? '';
     const matchesCategory = selectedCategory === 'all' || product.category === selectedCategory;
     const matchesQuery = !query || `${product.name} ${product.category} ${categoryName}`.toLowerCase().includes(query);
     return matchesCategory && matchesQuery;
-  }), [query, selectedCategory]);
+  }), [catalogue, query, selectedCategory]);
 
   const activeCategory = categories.find((category) => category.id === selectedCategory)?.name;
 
@@ -66,6 +79,7 @@ export default function Home() {
           <div><span className="eyebrow">{query ? 'YOUR SEARCH, FRESHLY PICKED' : 'LOVED AROUND THE CORNER'}</span><h2>{query ? `Results for “${searchParams.get('q')}”` : activeCategory ? activeCategory : 'Popular Near You'}</h2></div>
           <div className="product-heading-actions">{query && <Link className="text-link" to="/#products">Clear search <ArrowUpRight size={14} /></Link>}<span className="product-count">{visibleProducts.length} fresh finds</span></div>
         </div>
+        {catalogueError && <p className="form-error" role="alert">{catalogueError}</p>}
         <div className="product-grid">
           {visibleProducts.map((product, index) => <ProductCard key={product.id} product={product} index={index} />)}
         </div>

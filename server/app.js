@@ -4,6 +4,8 @@ import express from 'express';
 import helmet from 'helmet';
 import { openDatabase } from './database.js';
 import { createAuthRouter } from './auth.js';
+import { createAdminRouter } from './admin.js';
+import { createInventoryRouter, createOrderRouter, createProductRouter } from './storefront.js';
 
 const CONTENT_SECURITY_POLICY = {
   defaultSrc: ["'self'"],
@@ -19,9 +21,11 @@ const CONTENT_SECURITY_POLICY = {
 };
 
 export function createApp({
-  databasePath = resolve('server/data/dashora.sqlite'),
+  databasePath = resolve(process.env.DATABASE_PATH ?? 'server/data/dashora.sqlite'),
   production = process.env.NODE_ENV === 'production',
   appOrigin = process.env.APP_ORIGIN,
+  adminEmail = process.env.ADMIN_EMAIL,
+  adminPassword = process.env.ADMIN_PASSWORD,
 } = {}) {
   const database = openDatabase(databasePath);
   const app = express();
@@ -36,6 +40,10 @@ export function createApp({
   app.use(express.json({ limit: '10kb', strict: true }));
   app.get('/api/health', (_request, response) => response.json({ status: 'ok' }));
   app.use('/api/auth', createAuthRouter(database, { production, appOrigin }));
+  app.use('/api/products', createProductRouter(database));
+  app.use('/api/inventory', createInventoryRouter(database));
+  app.use('/api/orders', createOrderRouter(database, { appOrigin }));
+  app.use('/api/admin', createAdminRouter(database, { production, appOrigin, adminEmail, adminPassword }));
 
   if (production) {
     const buildPath = resolve('dist');

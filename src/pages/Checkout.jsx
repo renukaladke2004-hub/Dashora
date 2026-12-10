@@ -5,6 +5,7 @@ import { useCart } from '../context/CartContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { formatCurrency } from '../utils/cartUtils.js';
 import Logo from '../components/Logo.jsx';
+import { apiRequest } from '../utils/api.js';
 
 export default function Checkout() {
   const { items, totals, changeQuantity, clearCart } = useCart();
@@ -24,29 +25,27 @@ export default function Checkout() {
     }
   }, [customer]);
 
-  function placeOrder(event) {
+  async function placeOrder(event) {
     event.preventDefault();
     if (!items.length || isSubmitting) return;
     setFormError('');
     setIsSubmitting(true);
     const formData = new FormData(event.currentTarget);
-    const orderId = `DAS-${Date.now().toString(36).toUpperCase()}`;
-    const order = {
-      id: orderId,
-      customer: formData.get('name').trim(),
-      phone: formData.get('phone').trim(),
-      address: formData.get('address').trim(),
-      items: items.map(({ id, name, quantity, price, image, emoji }) => ({ id, name, quantity, price, image, emoji })),
-      totals,
-      placedAt: new Date().toISOString(),
-    };
     try {
+      const { order } = await apiRequest('/orders', {
+        method: 'POST',
+        body: {
+          customer: formData.get('name').trim(),
+          phone: formData.get('phone').trim(),
+          address: formData.get('address').trim(),
+          items: items.map(({ id, quantity }) => ({ id, quantity })),
+        },
+      });
       localStorage.setItem('dashora-last-order', JSON.stringify(order));
       clearCart();
-      navigate(`/order-confirmation/${orderId}`);
+      navigate(`/order-confirmation/${order.id}`);
     } catch (error) {
-      console.error('Unable to save the demo order:', error);
-      setFormError('We couldn’t save this demo order. Please try again.');
+      setFormError(error.message);
       setIsSubmitting(false);
     }
   }
@@ -69,7 +68,7 @@ export default function Checkout() {
             <div className="checkout-reassurance"><span className="checkout-reassurance-icon"><LockKeyhole size={16} /></span><span><strong>Just a demo, no surprises.</strong><small>This checkout won’t collect payment or create a real delivery.</small></span></div>
           </div>
           <aside className="order-summary checkout-card"><div className="summary-title"><div><span className="eyebrow">YOUR GOOD STUFF</span><h2>Order summary</h2></div><span className="summary-count">{items.reduce((sum, item) => sum + item.quantity, 0)} items</span></div>
-            <div className="summary-items">{items.map((item) => <div className="summary-item" key={item.id}><div className="summary-item-image"><img src={item.image} alt="" onError={(event) => { event.currentTarget.style.display = 'none'; event.currentTarget.nextSibling.style.display = 'grid'; }} /><span className="summary-emoji">{item.emoji}</span></div><div className="summary-item-copy"><strong>{item.name}</strong><small>{item.quantity} × {formatCurrency(item.price)}</small></div><div className="summary-quantity"><button type="button" onClick={() => changeQuantity(item.id, -1)} aria-label={`Remove one ${item.name}`}>−</button><span>{item.quantity}</span><button type="button" onClick={() => changeQuantity(item.id, 1)} aria-label={`Add one ${item.name}`}>+</button></div><strong className="summary-item-total">{formatCurrency(item.price * item.quantity)}</strong></div>)}</div>
+            <div className="summary-items">{items.map((item) => <div className="summary-item" key={item.id}><div className="summary-item-image">{item.image && <img src={item.image} alt="" onError={(event) => { event.currentTarget.style.display = 'none'; event.currentTarget.nextSibling.style.display = 'grid'; }} />}<span className={`summary-emoji${item.image ? '' : ' summary-emoji-visible'}`}>{item.emoji}</span></div><div className="summary-item-copy"><strong>{item.name}</strong><small>{item.quantity} × {formatCurrency(item.price)}</small></div><div className="summary-quantity"><button type="button" onClick={() => changeQuantity(item.id, -1)} aria-label={`Remove one ${item.name}`}>−</button><span>{item.quantity}</span><button type="button" onClick={() => changeQuantity(item.id, 1)} disabled={item.stock !== undefined && item.quantity >= item.stock} aria-label={`Add one ${item.name}`}>+</button></div><strong className="summary-item-total">{formatCurrency(item.price * item.quantity)}</strong></div>)}</div>
             <div className="summary-totals"><div className="bill-row"><span>Subtotal</span><strong>{formatCurrency(totals.subtotal)}</strong></div><div className="bill-row"><span>Delivery fee</span><strong>{totals.delivery ? formatCurrency(totals.delivery) : 'FREE'}</strong></div><div className="bill-row bill-total"><span>Total to pay</span><strong>{formatCurrency(totals.total)}</strong></div></div>
             {formError && <p className="form-error" role="alert">{formError}</p>}
             <button className="button button-primary place-order-button" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Placing demo order…' : 'Place demo order'} <ArrowRight size={17} /></button>
