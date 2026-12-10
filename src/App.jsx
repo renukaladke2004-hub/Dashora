@@ -7,6 +7,7 @@ import Confirmation from './pages/Confirmation.jsx';
 import Account from './pages/Account.jsx';
 import { Register, SignIn } from './pages/AuthPages.jsx';
 import RequireAuth from './components/RequireAuth.jsx';
+import Admin from './pages/Admin.jsx';
 
 export default function App() {
   const location = useLocation();
@@ -20,7 +21,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <Header onSearch={searchProducts} />
+      {location.pathname.startsWith('/admin') ? null : <Header onSearch={searchProducts} />}
       <Routes>
         <Route path="/" element={<Home key={location.search} />} />
         <Route path="/checkout" element={<Checkout />} />
@@ -28,6 +29,7 @@ export default function App() {
         <Route path="/signin" element={<SignIn />} />
         <Route path="/register" element={<Register />} />
         <Route path="/account" element={<RequireAuth><Account /></RequireAuth>} />
+        <Route path="/admin/*" element={<Admin />} />
         <Route path="*" element={<Home />} />
       </Routes>
       {location.pathname === '/' && <Footer />}

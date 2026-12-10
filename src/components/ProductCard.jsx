@@ -13,7 +13,7 @@ export default function ProductCard({ product, index = 0 }) {
     <motion.article className="product-card" initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: 0.35, delay: (index % 4) * 0.045 }}>
       <div className="product-visual">
         {product.badge && <span className="discount-badge">{product.badge}</span>}
-        {!imageFailed ? (
+        {!imageFailed && product.image ? (
           <img src={product.image} alt={product.name} loading="lazy" onError={() => setImageFailed(true)} />
         ) : (
           <div className="product-image-fallback" aria-label={`${product.name} illustration`}>{product.emoji}</div>
@@ -22,10 +22,10 @@ export default function ProductCard({ product, index = 0 }) {
           <div className="quantity-control" aria-label={`Quantity of ${product.name}`}>
             <button type="button" onClick={() => changeQuantity(product.id, -1)} aria-label={`Remove one ${product.name}`}><Minus size={14} /></button>
             <span>{cartItem.quantity}</span>
-            <button type="button" onClick={() => changeQuantity(product.id, 1)} aria-label={`Add one ${product.name}`}><Plus size={14} /></button>
+            <button type="button" onClick={() => changeQuantity(product.id, 1)} disabled={cartItem.quantity >= product.stock} aria-label={`Add one ${product.name}`}><Plus size={14} /></button>
           </div>
         ) : (
-          <motion.button className="add-button" type="button" onClick={() => addItem(product)} whileTap={{ scale: 0.92 }} aria-label={`Add ${product.name} to cart`}><Plus size={18} /><span>Add</span></motion.button>
+          <motion.button className="add-button" type="button" onClick={() => addItem(product)} whileTap={{ scale: 0.92 }} disabled={product.stock < 1} aria-label={product.stock < 1 ? `${product.name} is out of stock` : `Add ${product.name} to cart`}><Plus size={18} /><span>{product.stock < 1 ? 'Sold out' : 'Add'}</span></motion.button>
         )}
       </div>
       <div className="product-copy">

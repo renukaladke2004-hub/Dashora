@@ -23,13 +23,14 @@ export default function CartDrawer({ open, onClose, onCheckout }) {
                 <div className="drawer-items">
                   {items.map((item) => (
                     <div className="cart-line" key={item.id}>
-                      <img src={item.image} alt="" onError={(event) => { event.currentTarget.style.display = 'none'; event.currentTarget.nextSibling.style.display = 'grid'; }} />
-                      <span className="cart-fallback" aria-hidden="true">{item.emoji}</span>
+                      {item.image
+                        ? <img src={item.image} alt="" onError={(event) => { event.currentTarget.style.display = 'none'; event.currentTarget.nextSibling.style.display = 'grid'; }} />
+                        : <span className="cart-fallback cart-fallback-visible" aria-hidden="true">{item.emoji}</span>}
                       <div className="cart-line-info"><strong>{item.name}</strong><span>{item.unit}</span><b>{formatCurrency(item.price)}</b></div>
                       <div className="cart-line-controls">
                         <button type="button" onClick={() => changeQuantity(item.id, -1)} aria-label={`Decrease ${item.name}`}><Minus size={13} /></button>
                         <span>{item.quantity}</span>
-                        <button type="button" onClick={() => changeQuantity(item.id, 1)} aria-label={`Increase ${item.name}`}><Plus size={13} /></button>
+                        <button type="button" onClick={() => changeQuantity(item.id, 1)} disabled={item.stock !== undefined && item.quantity >= item.stock} aria-label={`Increase ${item.name}`}><Plus size={13} /></button>
                         <button type="button" className="remove-item" onClick={() => removeItem(item.id)} aria-label={`Remove ${item.name}`}><Trash2 size={15} /></button>
                       </div>
                     </div>

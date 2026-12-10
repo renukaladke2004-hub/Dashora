@@ -29,7 +29,7 @@ export default function Confirmation() {
           <div className="delivery-estimate"><span className="estimate-icon"><Clock3 size={20} /></span><span><small>YOUR ESTIMATED DELIVERY</small><strong>About 10 minutes</strong></span><span className="estimate-time">10′</span></div>
           <div className="confirmation-address"><MapPin size={17} /><span><small>DELIVERING TO</small><strong>{order.address}</strong></span></div>
           <div className="confirmation-items"><h2><PackageCheck size={18} /> Your good stuff</h2>{order.items.map((item) => <div key={item.id} className="confirmation-item"><span className="confirmation-item-emoji">{item.emoji}</span><span>{item.name}<small>Qty {item.quantity}</small></span><strong>{formatCurrency(item.price * item.quantity)}</strong></div>)}<div className="confirmation-total"><span>Demo total</span><strong>{formatCurrency(order.totals.total)}</strong></div></div>
-          <div className="confirmation-disclaimer">This is a demo experience. No payment has been taken and no real order or delivery has been created.</div>
+          <div className="confirmation-disclaimer">This is a demo order. No payment has been taken and no delivery has been arranged.</div>
           <Link className="button button-dark confirmation-home" to="/">Back to Dashora <ArrowRight size={16} /></Link>
         </section>
       ) : (
