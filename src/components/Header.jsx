@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { MapPin, Search, ShoppingBag, UserRound, X, ChevronDown } from 'lucide-react';
 import Logo from './Logo.jsx';
 import CartDrawer from './CartDrawer.jsx';
 import { useCart } from '../context/CartContext.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 
 const neighborhoods = ['Indiranagar, Bengaluru', 'Koramangala, Bengaluru', 'HSR Layout, Bengaluru'];
 
@@ -15,6 +16,7 @@ export default function Header({ onSearch }) {
   const [searchParams] = useSearchParams();
   const [searchText, setSearchText] = useState(searchParams.get('q') ?? '');
   const { itemCount } = useCart();
+  const { customer, status } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -75,7 +77,9 @@ export default function Header({ onSearch }) {
             {searchText && <button className="search-clear" type="button" onClick={() => { setSearchText(''); onSearch(''); }} aria-label="Clear search"><X size={15} /></button>}
           </form>
           <div className="delivery-promise"><span className="delivery-dot" /><span><strong>10 min</strong><small>at your door</small></span></div>
-          <span className="icon-action profile-action" role="img" aria-label="Guest profile" title="Browsing as a guest"><UserRound size={20} /></span>
+          <Link className="icon-action account-link" to={customer ? '/account' : '/signin'} aria-label={customer ? `Your account, ${customer.name}` : 'Sign in or create an account'} title={customer ? `Signed in as ${customer.name}` : 'Sign in or create an account'} aria-busy={status === 'loading'}>
+            <UserRound size={19} /><span className="account-link-label">{customer ? customer.name.split(' ')[0] : 'Sign in'}</span>
+          </Link>
           <button className="cart-button" type="button" onClick={openCart} aria-label={`Open cart, ${itemCount} items`}>
             <ShoppingBag size={19} /><span className="cart-label">Cart</span>
             <AnimatePresence mode="popLayout"><motion.span key={itemCount} className="cart-count" initial={{ scale: 0.6 }} animate={{ scale: 1 }} exit={{ scale: 0.6 }}>{itemCount}</motion.span></AnimatePresence>
